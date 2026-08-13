@@ -34,5 +34,5 @@ export interface Classification {
   urgency: string;
   sentiment: string;
   summary: string;
-  provider: "openrouter" | "demo";
+  provider: "rules";
 }

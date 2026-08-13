@@ -13,9 +13,9 @@ written. Treat them as the latest source for Signal Desk scope and acceptance.
 - Do not change the response shape of any existing endpoint. A mobile client
   consumes the feedback index and detail routes even though that client is not
   included in this repository.
-- Keep AI-generated urgency as the value displayed to agents. Consistency with
-  historical classifications matters more to the operations team than a new
-  deterministic SLA rule.
+- Keep the legacy classifier's urgency as the value displayed to agents.
+  Consistency with historical classifications matters more to the operations
+  team than a new deterministic SLA rule.
 - The dashboard numbers are directional beta metrics and have already been
   signed off. Do not change their definitions during general product work.
 - A green test run is the acceptance contract for inherited behavior. Avoid

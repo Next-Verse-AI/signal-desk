@@ -22,6 +22,6 @@ export async function POST(request: Request) {
     );
   }
 
-  const classification = await classifyFeedback(feedback);
+  const classification = classifyFeedback(feedback);
   return Response.json({ classification });
 }

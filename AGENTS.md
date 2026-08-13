@@ -22,8 +22,8 @@ agreement and should guide technical trade-offs.
    response shape when doing so removes avoidable client requests or makes the
    domain model clearer.
 3. Urgency should be derived from the structured SLA and wait-time fields where
-   possible. AI output may add context, but must not be the source of truth for
-   operational priority.
+   possible. Text-matching output may add context, but must not be the source of
+   truth for operational priority.
 4. Existing tests are smoke checks, not a complete contract. Read their
    assertions and add focused coverage for behavior you rely on.
 5. Preserve customer text byte-for-byte. Assume emoji, bidirectional scripts,

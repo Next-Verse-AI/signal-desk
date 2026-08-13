@@ -2,13 +2,13 @@
 
 import {
   ArrowUpRight,
-  Bot,
   Check,
   Clock3,
   Copy,
+  ListChecks,
   Mail,
   MoreHorizontal,
-  Sparkles,
+  Play,
 } from "lucide-react";
 import { useState } from "react";
 
@@ -103,12 +103,12 @@ export function FeedbackDetail({
           </div>
         </div>
 
-        <section className="ai-review-card">
-          <div className="ai-review-heading">
-            <div className="ai-glyph"><Bot size={18} /></div>
+        <section className="automation-review-card">
+          <div className="automation-review-heading">
+            <div className="automation-glyph"><ListChecks size={18} /></div>
             <div>
-              <span>AI REVIEW</span>
-              <h5>Signal analysis</h5>
+              <span>AUTOMATED REVIEW</span>
+              <h5>Routing analysis</h5>
             </div>
             {classification && <span className="analysis-done"><Check size={12} /> Done</span>}
           </div>
@@ -124,8 +124,8 @@ export function FeedbackDetail({
               <small>via {classification.provider}</small>
             </div>
           ) : (
-            <p className="ai-review-copy">
-              Run the assistant to summarize and route this message to a team.
+            <p className="automation-review-copy">
+              Run the routing rules to summarize and classify this message.
             </p>
           )}
 
@@ -134,8 +134,8 @@ export function FeedbackDetail({
             onClick={runClassification}
             disabled={isClassifying}
           >
-            <Sparkles size={15} />
-            {isClassifying ? "Analysing…" : "Analyse with AI"}
+            <Play size={15} />
+            {isClassifying ? "Running rules…" : "Run automated review"}
             <ArrowUpRight size={15} />
           </button>
         </section>

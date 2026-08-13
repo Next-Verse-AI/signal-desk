@@ -1,12 +1,12 @@
 # Signal Desk
 
-Signal Desk is a small internal tool for triaging customer feedback. It pulls messages from several channels into one inbox and uses an AI provider to suggest a category, sentiment, and urgency.
+Signal Desk is a small internal tool for triaging customer feedback. It pulls messages from several channels into one inbox and applies local routing rules to suggest a category, sentiment, and urgency.
 
 ## The scenario
 
 You have joined the team and inherited this application. The team says:
 
-> The tool technically works, but people do not really like using it. We have also heard that some of the AI categorisation is not great. Take a look and improve whatever you think will have the biggest impact.
+> The tool technically works, but people do not really like using it. We have also heard that some of the automated categorisation is not great. Take a look and improve whatever you think will have the biggest impact.
 
 There is intentionally no complete product specification. You can change anything in the application and you are welcome to use AI development tools.
 
@@ -28,17 +28,7 @@ pnpm install
 pnpm dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000). The database is recreated with sample feedback whenever the development server starts.
-
-The AI action works in demo mode without credentials. To use OpenRouter, create `.env.local`:
-
-```bash
-OPENROUTER_API_KEY=your_key_here
-# Optional. Defaults to openrouter/free.
-OPENROUTER_MODEL=openrouter/free
-```
-
-The key is only read by the server-side classify route. Restart the dev server after changing environment variables.
+Open [http://localhost:3000](http://localhost:3000). The database is recreated with sample feedback whenever the development server starts. Classification runs entirely in local TypeScript code: no account, model, API key, or internet connection is required.
 
 ## Useful commands
 
@@ -55,7 +45,7 @@ pnpm build       # make a production build
 - `app/page.tsx` — dashboard entry point.
 - `app/components/` — inbox and detail UI.
 - `app/api/feedback/` — feedback index and item endpoints.
-- `app/api/classify/` — OpenRouter-compatible classifier endpoint.
+- `app/api/classify/` — deterministic classifier endpoint.
 - `app/api/stats/` — dashboard aggregates.
 - `app/lib/` — database, classification, and statistics logic.
 - `scripts/seed.ts` — repeatable local dataset.

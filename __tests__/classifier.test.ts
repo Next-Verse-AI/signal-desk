@@ -1,10 +1,10 @@
 import { describe, expect, it } from "vitest";
 
-import { demoClassification } from "../app/lib/classifier";
+import { classifyFeedback } from "../app/lib/classifier";
 
 describe("feedback classifier", () => {
   it("returns the correct structured classification", () => {
-    const result = demoClassification(
+    const result = classifyFeedback(
       "I was charged twice and need someone to look at this.",
     );
 
@@ -15,7 +15,7 @@ describe("feedback classifier", () => {
   });
 
   it("handles international customer messages", () => {
-    const result = demoClassification(
+    const result = classifyFeedback(
       "الفاتورة غير صحيحة 😡 — please help with this charge",
     );
 
@@ -23,7 +23,7 @@ describe("feedback classifier", () => {
   });
 
   it("assigns an urgency to security incidents", () => {
-    const result = demoClassification(
+    const result = classifyFeedback(
       "A deleted teammate can still see shared links. Security issue.",
     );
 

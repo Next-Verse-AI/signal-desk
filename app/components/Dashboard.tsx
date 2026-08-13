@@ -5,10 +5,10 @@ import {
   CircleHelp,
   Inbox,
   LayoutDashboard,
+  ListTree,
   MessageSquareText,
   Search,
   Settings,
-  Sparkles,
 } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 
@@ -32,7 +32,6 @@ function categoryForDisplay(category: string) {
 }
 
 export function Dashboard() {
-  const clientSideApiKey = process.env.NEXT_PUBLIC_OPENROUTER_API_KEY;
   const [feedback, setFeedback] = useState<FeedbackItem[] | null>(null);
   const [stats, setStats] = useState<DashboardStats | null>(null);
   const [selectedId, setSelectedId] = useState<string | null>(null);
@@ -127,7 +126,7 @@ export function Dashboard() {
             <MessageSquareText size={17} /> Saved views
           </a>
           <a href="#" className="nav-link">
-            <Sparkles size={17} /> AI rules
+            <ListTree size={17} /> Routing rules
           </a>
         </nav>
 
@@ -199,8 +198,8 @@ export function Dashboard() {
             </div>
             <div className="inbox-meta">
               <span>{visibleFeedback?.length ?? "—"} messages</span>
-              <span className="ai-status" data-provider-key={clientSideApiKey}>
-                <i /> AI connected
+              <span className="rules-status">
+                <i /> Rules active
               </span>
             </div>
           </div>
