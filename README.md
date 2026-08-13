@@ -8,7 +8,9 @@ You have joined the team and inherited this application. The team says:
 
 > The tool technically works, but people do not really like using it. We have also heard that some of the automated categorisation is not great. Take a look and improve whatever you think will have the biggest impact.
 
-There is intentionally no complete product specification. You can change anything in the application and you are welcome to use AI development tools.
+You have **60 minutes**. There is intentionally no complete product specification and more potential work than can be completed in the available time. Decide what matters most, make reasonable assumptions, and improve the application accordingly.
+
+You can change anything in the application and you are welcome to use AI development tools. We care more about your decisions, reasoning, and ability to leave the product meaningfully better than the number of changes you make.
 
 At the end, be ready to explain:
 
@@ -18,6 +20,22 @@ At the end, be ready to explain:
 - What you would tackle next with another day.
 - How you used AI during the exercise.
 - Anything concerning you found while investigating.
+
+## Submit your work
+
+Work on a separate branch and open a pull request targeting `main`. Do not merge the pull request.
+
+Your pull request description should include:
+
+- A short summary of what you changed and why.
+- The checks you ran and their results.
+- Your assumptions and important trade-offs.
+- What you deliberately left unchanged.
+- What you would tackle next with another day.
+- How you used AI and how you checked its output.
+- Any product, security, reliability, or data concerns you found.
+
+Submit the pull request link when your 60 minutes are complete. A human will review the work; a green test run alone is not considered approval to merge.
 
 ## Run locally
 
