@@ -3,6 +3,7 @@
 import {
   Bell,
   CircleHelp,
+  Filter,
   Inbox,
   LayoutDashboard,
   ListTree,
@@ -10,84 +11,116 @@ import {
   Search,
   Settings,
 } from "lucide-react";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 
 import { FeedbackDetail } from "@/app/components/FeedbackDetail";
 import { FeedbackList } from "@/app/components/FeedbackList";
 import { StatsBar } from "@/app/components/StatsBar";
+import {
+  categoryForDisplay,
+  filterAndSortFeedback,
+  type InboxSort,
+  type InboxStatusFilter,
+  type InboxUrgencyFilter,
+} from "@/app/lib/inbox";
 import type { DashboardStats, FeedbackItem } from "@/app/lib/types";
-
-function categoryForDisplay(category: string) {
-  const value = category.toLowerCase();
-  if (value.includes("billing") || value.includes("payment")) return "Billing";
-  if (
-    value.includes("account") ||
-    value.includes("login") ||
-    value.includes("authentication")
-  ) {
-    return "Account";
-  }
-  if (value.includes("feature")) return "Feature request";
-  return category.split(",")[0];
-}
 
 export function Dashboard() {
   const [feedback, setFeedback] = useState<FeedbackItem[] | null>(null);
   const [stats, setStats] = useState<DashboardStats | null>(null);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [query, setQuery] = useState("");
+  const [statusFilter, setStatusFilter] =
+    useState<InboxStatusFilter>("all");
+  const [urgencyFilter, setUrgencyFilter] =
+    useState<InboxUrgencyFilter>("all");
+  const [sort, setSort] = useState<InboxSort>("newest");
+  const [feedbackError, setFeedbackError] = useState<string | null>(null);
+  const searchRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
+    const controller = new AbortController();
+
     async function loadDashboard() {
-      const indexResponse = await fetch("/api/feedback");
-      const index = (await indexResponse.json()) as {
-        items: Array<{ id: string }>;
-      };
-      const loadedFeedback: FeedbackItem[] = [];
+      try {
+        const indexResponse = await fetch("/api/feedback", {
+          signal: controller.signal,
+        });
+        if (!indexResponse.ok) throw new Error("Feedback index failed to load.");
 
-      for (const reference of index.items) {
-        const itemResponse = await fetch(`/api/feedback/${reference.id}`);
-        const payload = (await itemResponse.json()) as { item: FeedbackItem };
-        loadedFeedback.push(payload.item);
+        const index = (await indexResponse.json()) as {
+          items: Array<{ id: string }>;
+        };
+        const loadedFeedback = await Promise.all(
+          index.items.map(async (reference) => {
+            const itemResponse = await fetch(`/api/feedback/${reference.id}`, {
+              signal: controller.signal,
+            });
+            if (!itemResponse.ok) {
+              throw new Error(`Feedback ${reference.id} failed to load.`);
+            }
+            const payload = (await itemResponse.json()) as {
+              item: FeedbackItem;
+            };
+            return payload.item;
+          }),
+        );
+
+        setFeedback(loadedFeedback);
+        setSelectedId(loadedFeedback[0]?.id ?? null);
+      } catch (error) {
+        if (error instanceof DOMException && error.name === "AbortError") return;
+        setFeedbackError("We couldn’t load the feedback inbox. Try again.");
       }
-
-      setFeedback(loadedFeedback);
-      setSelectedId(loadedFeedback[0]?.id ?? null);
     }
 
     async function loadStats() {
-      const response = await fetch("/api/stats");
-      const payload = (await response.json()) as { stats: DashboardStats };
-      setStats(payload.stats);
+      try {
+        const response = await fetch("/api/stats", {
+          signal: controller.signal,
+        });
+        if (!response.ok) return;
+        const payload = (await response.json()) as { stats: DashboardStats };
+        setStats(payload.stats);
+      } catch (error) {
+        if (!(error instanceof DOMException && error.name === "AbortError")) {
+          console.error("Dashboard stats failed to load.", error);
+        }
+      }
     }
 
     void loadDashboard();
     void loadStats();
+
+    return () => controller.abort();
+  }, []);
+
+  useEffect(() => {
+    function focusSearch(event: KeyboardEvent) {
+      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
+        event.preventDefault();
+        searchRef.current?.focus();
+      }
+    }
+
+    window.addEventListener("keydown", focusSearch);
+    return () => window.removeEventListener("keydown", focusSearch);
   }, []);
 
   const visibleFeedback = useMemo(() => {
     if (!feedback) return null;
-    const normalizedQuery = query.trim().toLowerCase();
-    if (!normalizedQuery) return feedback;
-
-    return feedback.filter((item) =>
-      [item.customer, item.company, item.feedback, item.category]
-        .join(" ")
-        .toLowerCase()
-        .includes(normalizedQuery),
-    );
-  }, [feedback, query]);
+    return filterAndSortFeedback(feedback, {
+      query,
+      status: statusFilter,
+      urgency: urgencyFilter,
+      sort,
+    });
+  }, [feedback, query, sort, statusFilter, urgencyFilter]);
 
   const selectedFeedback =
-    feedback?.find((item) => item.id === selectedId) ?? null;
-
-  function handleListAction(event: React.MouseEvent<HTMLDivElement>) {
-    const target = event.target as HTMLElement;
-    const feedbackRow = target.closest<HTMLElement>("[data-feedback-id]");
-    if (feedbackRow?.dataset.feedbackId) {
-      setSelectedId(feedbackRow.dataset.feedbackId);
-    }
-  }
+    visibleFeedback?.find((item) => item.id === selectedId) ??
+    visibleFeedback?.[0] ??
+    null;
 
   return (
     <div className="app-shell">
@@ -162,11 +195,12 @@ export function Dashboard() {
               </label>
               <input
                 id="feedback-search"
+                ref={searchRef}
                 value={query}
                 onChange={(event) => setQuery(event.target.value)}
                 placeholder="Search messages…"
               />
-              <kbd>⌘ K</kbd>
+              <kbd>Ctrl/⌘ K</kbd>
             </div>
             <button className="icon-button" aria-label="Notifications">
               <Bell size={18} />
@@ -204,12 +238,61 @@ export function Dashboard() {
             </div>
           </div>
 
+          <div className="inbox-controls" aria-label="Inbox filters">
+            <span className="filter-label">
+              <Filter size={14} aria-hidden="true" /> Refine
+            </span>
+            <label>
+              <span>Status</span>
+              <select
+                value={statusFilter}
+                onChange={(event) =>
+                  setStatusFilter(event.target.value as InboxStatusFilter)
+                }
+              >
+                <option value="all">All statuses</option>
+                <option value="new">New</option>
+                <option value="reviewed">Reviewed</option>
+                <option value="archived">Archived</option>
+              </select>
+            </label>
+            <label>
+              <span>Urgency</span>
+              <select
+                value={urgencyFilter}
+                onChange={(event) =>
+                  setUrgencyFilter(event.target.value as InboxUrgencyFilter)
+                }
+              >
+                <option value="all">All urgency</option>
+                <option value="critical">Critical</option>
+                <option value="high">High</option>
+                <option value="medium">Medium</option>
+                <option value="low">Low</option>
+              </select>
+            </label>
+            <label className="sort-control">
+              <span>Sort</span>
+              <select
+                value={sort}
+                onChange={(event) => setSort(event.target.value as InboxSort)}
+              >
+                <option value="newest">Newest first</option>
+                <option value="oldest">Oldest first</option>
+                <option value="urgency">Highest urgency</option>
+                <option value="waiting">Longest waiting</option>
+              </select>
+            </label>
+          </div>
+
           <div className="inbox-grid">
-            <div className="feedback-column" onClick={handleListAction}>
+            <div className="feedback-column">
               <FeedbackList
                 items={visibleFeedback}
-                selectedId={selectedId}
+                selectedId={selectedFeedback?.id ?? null}
                 categoryForDisplay={categoryForDisplay}
+                error={feedbackError}
+                onSelect={setSelectedId}
               />
             </div>
             <FeedbackDetail
