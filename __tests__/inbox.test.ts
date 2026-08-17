@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import {
   categoryForDisplay,
   categoryTone,
+  collectSettledValues,
   filterAndSortFeedback,
 } from "../app/lib/inbox";
 import type { FeedbackItem } from "../app/lib/types";
@@ -82,6 +83,17 @@ describe("inbox view helpers", () => {
     expect(categoryForDisplay("Login issue")).toBe("Account");
     expect(categoryTone("Security, Account")).toBe("account");
     expect(categoryTone("Feature Request")).toBe("feature");
+  });
+
+  it("keeps successful values when some concurrent requests fail", () => {
+    const result = collectSettledValues([
+      { status: "fulfilled", value: items[0] },
+      { status: "rejected", reason: new Error("Request failed") },
+      { status: "fulfilled", value: items[2] },
+    ]);
+
+    expect(result.values.map((item) => item.id)).toEqual(["low", "high"]);
+    expect(result.rejectedCount).toBe(1);
   });
 });
 

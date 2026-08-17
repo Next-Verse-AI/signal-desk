@@ -48,6 +48,23 @@ export function categoryTone(category: string) {
   return "general";
 }
 
+export function collectSettledValues<T>(
+  results: readonly PromiseSettledResult<T>[],
+) {
+  const values: T[] = [];
+  let rejectedCount = 0;
+
+  for (const result of results) {
+    if (result.status === "fulfilled") {
+      values.push(result.value);
+    } else {
+      rejectedCount += 1;
+    }
+  }
+
+  return { values, rejectedCount };
+}
+
 export function filterAndSortFeedback(
   items: FeedbackItem[],
   options: InboxViewOptions,

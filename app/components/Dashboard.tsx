@@ -18,6 +18,7 @@ import { FeedbackList } from "@/app/components/FeedbackList";
 import { StatsBar } from "@/app/components/StatsBar";
 import {
   categoryForDisplay,
+  collectSettledValues,
   filterAndSortFeedback,
   type InboxSort,
   type InboxStatusFilter,
@@ -36,6 +37,7 @@ export function Dashboard() {
     useState<InboxUrgencyFilter>("all");
   const [sort, setSort] = useState<InboxSort>("newest");
   const [feedbackError, setFeedbackError] = useState<string | null>(null);
+  const [feedbackWarning, setFeedbackWarning] = useState<string | null>(null);
   const searchRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
@@ -51,7 +53,7 @@ export function Dashboard() {
         const index = (await indexResponse.json()) as {
           items: Array<{ id: string }>;
         };
-        const loadedFeedback = await Promise.all(
+        const detailResults = await Promise.allSettled(
           index.items.map(async (reference) => {
             const itemResponse = await fetch(`/api/feedback/${reference.id}`, {
               signal: controller.signal,
@@ -65,9 +67,26 @@ export function Dashboard() {
             return payload.item;
           }),
         );
+        if (controller.signal.aborted) return;
+
+        const {
+          values: loadedFeedback,
+          rejectedCount,
+        } = collectSettledValues(detailResults);
+
+        if (index.items.length > 0 && loadedFeedback.length === 0) {
+          throw new Error("All feedback details failed to load.");
+        }
 
         setFeedback(loadedFeedback);
         setSelectedId(loadedFeedback[0]?.id ?? null);
+        setFeedbackWarning(
+          rejectedCount > 0
+            ? `${rejectedCount} ${
+                rejectedCount === 1 ? "message" : "messages"
+              } couldn’t be loaded. Showing the rest.`
+            : null,
+        );
       } catch (error) {
         if (error instanceof DOMException && error.name === "AbortError") return;
         setFeedbackError("We couldn’t load the feedback inbox. Try again.");
@@ -284,6 +303,16 @@ export function Dashboard() {
               </select>
             </label>
           </div>
+
+          {feedbackWarning && (
+            <div
+              className="partial-load-warning"
+              role="status"
+              aria-live="polite"
+            >
+              {feedbackWarning}
+            </div>
+          )}
 
           <div className="inbox-grid">
             <div className="feedback-column">
