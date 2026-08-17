@@ -9,8 +9,6 @@ export async function GET(
   const { id } = await context.params;
   const item = getFeedbackById(id);
 
-  await new Promise((resolve) => setTimeout(resolve, 24));
-
   if (!item) {
     return Response.json({ error: "Feedback not found" }, { status: 404 });
   }

@@ -15,21 +15,16 @@ import { useEffect, useMemo, useState } from "react";
 import { FeedbackDetail } from "@/app/components/FeedbackDetail";
 import { FeedbackList } from "@/app/components/FeedbackList";
 import { StatsBar } from "@/app/components/StatsBar";
+import { normaliseCategory } from "@/app/lib/categories";
 import type { DashboardStats, FeedbackItem } from "@/app/lib/types";
 
-function categoryForDisplay(category: string) {
-  const value = category.toLowerCase();
-  if (value.includes("billing") || value.includes("payment")) return "Billing";
-  if (
-    value.includes("account") ||
-    value.includes("login") ||
-    value.includes("authentication")
-  ) {
-    return "Account";
-  }
-  if (value.includes("feature")) return "Feature request";
-  return category.split(",")[0];
-}
+// Rank of urgency for triage sorting. Higher = more urgent.
+const urgencyRank: Record<string, number> = {
+  critical: 4,
+  high: 3,
+  medium: 2,
+  low: 1,
+};
 
 export function Dashboard() {
   const [feedback, setFeedback] = useState<FeedbackItem[] | null>(null);
@@ -39,20 +34,11 @@ export function Dashboard() {
 
   useEffect(() => {
     async function loadDashboard() {
-      const indexResponse = await fetch("/api/feedback");
-      const index = (await indexResponse.json()) as {
-        items: Array<{ id: string }>;
-      };
-      const loadedFeedback: FeedbackItem[] = [];
-
-      for (const reference of index.items) {
-        const itemResponse = await fetch(`/api/feedback/${reference.id}`);
-        const payload = (await itemResponse.json()) as { item: FeedbackItem };
-        loadedFeedback.push(payload.item);
-      }
-
-      setFeedback(loadedFeedback);
-      setSelectedId(loadedFeedback[0]?.id ?? null);
+      // Single request instead of index-then-N-detail-requests.
+      const response = await fetch("/api/feedback?full=1");
+      const payload = (await response.json()) as { items: FeedbackItem[] };
+      setFeedback(payload.items);
+      setSelectedId(payload.items[0]?.id ?? null);
     }
 
     async function loadStats() {
@@ -67,10 +53,19 @@ export function Dashboard() {
 
   const visibleFeedback = useMemo(() => {
     if (!feedback) return null;
-    const normalizedQuery = query.trim().toLowerCase();
-    if (!normalizedQuery) return feedback;
 
-    return feedback.filter((item) =>
+    // Triage-first ordering: highest urgency first, then newest.
+    const sorted = [...feedback].sort((a, b) => {
+      const rankDiff =
+        (urgencyRank[b.urgency] ?? 0) - (urgencyRank[a.urgency] ?? 0);
+      if (rankDiff !== 0) return rankDiff;
+      return b.createdAt.localeCompare(a.createdAt);
+    });
+
+    const normalizedQuery = query.trim().toLowerCase();
+    if (!normalizedQuery) return sorted;
+
+    return sorted.filter((item) =>
       [item.customer, item.company, item.feedback, item.category]
         .join(" ")
         .toLowerCase()
@@ -199,7 +194,7 @@ export function Dashboard() {
             <div className="inbox-meta">
               <span>{visibleFeedback?.length ?? "—"} messages</span>
               <span className="rules-status">
-                <i /> Rules active
+                <i /> Sorted by urgency
               </span>
             </div>
           </div>
@@ -209,13 +204,13 @@ export function Dashboard() {
               <FeedbackList
                 items={visibleFeedback}
                 selectedId={selectedId}
-                categoryForDisplay={categoryForDisplay}
+                categoryForDisplay={normaliseCategory}
               />
             </div>
             <FeedbackDetail
               key={selectedFeedback?.id ?? "empty"}
               item={selectedFeedback}
-              categoryForDisplay={categoryForDisplay}
+              categoryForDisplay={normaliseCategory}
             />
           </div>
         </section>

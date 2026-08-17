@@ -651,6 +651,116 @@ input:focus-visible,
   color: var(--steel);
 }
 
+.urgency-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 7px;
+  border-radius: 2px;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  background: var(--cloud-ui);
+  color: var(--graphite);
+}
+
+.urgency-pill.urgency-critical {
+  color: var(--white);
+  background: var(--status-red);
+}
+
+.urgency-pill.urgency-high {
+  color: var(--status-red);
+  background: rgb(167 67 67 / 0.14);
+}
+
+.urgency-pill.urgency-medium {
+  color: var(--arsenic);
+  background: var(--cloud-ui);
+}
+
+.urgency-pill.urgency-low {
+  color: var(--graphite);
+  background: transparent;
+  border: 1px solid var(--smoke);
+}
+
+.row-wait {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--graphite);
+  font-size: 10px;
+  font-family: ui-monospace, "SFMono-Regular", monospace;
+}
+
+.row-wait-warning {
+  color: #a86a1f;
+}
+
+.row-wait-breached {
+  color: var(--status-red);
+  font-weight: 700;
+}
+
+.feedback-loading {
+  padding: 8px 0;
+}
+
+.feedback-row-skeleton {
+  display: flex;
+  align-items: flex-start;
+  gap: 13px;
+  padding: 18px 20px;
+  border-top: 1px solid var(--line);
+}
+
+.feedback-row-skeleton:first-child {
+  border-top: 0;
+}
+
+.skeleton-avatar {
+  width: 38px;
+  height: 38px;
+  flex: 0 0 38px;
+  border-radius: 2px;
+  background: var(--cloud-ui);
+  animation: skeleton-pulse 1.4s ease-in-out infinite;
+}
+
+.skeleton-lines {
+  flex: 1;
+  display: grid;
+  gap: 8px;
+}
+
+.skeleton-line {
+  height: 10px;
+  border-radius: 2px;
+  background: var(--cloud-ui);
+  animation: skeleton-pulse 1.4s ease-in-out infinite;
+}
+
+.skeleton-line-short {
+  width: 40%;
+}
+
+.skeleton-line-medium {
+  width: 65%;
+}
+
+@keyframes skeleton-pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.55; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skeleton-avatar,
+  .skeleton-line {
+    animation: none;
+  }
+}
+
 .empty-list {
   height: 100%;
   min-height: 360px;
