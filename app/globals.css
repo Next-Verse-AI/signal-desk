@@ -39,7 +39,8 @@ body {
 }
 
 button,
-input {
+input,
+select {
   font: inherit;
 }
 
@@ -536,6 +537,74 @@ input:focus-visible,
   font-weight: 600;
 }
 
+.inbox-controls {
+  min-height: 58px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 24px;
+  background: var(--surface-muted);
+  border-bottom: 1px solid var(--smoke);
+}
+
+.filter-label,
+.inbox-controls label {
+  display: flex;
+  align-items: center;
+}
+
+.filter-label {
+  gap: 7px;
+  margin-right: 2px;
+  color: var(--graphite);
+  font-size: 10px;
+  font-weight: 650;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.inbox-controls label {
+  position: relative;
+}
+
+.inbox-controls label > span {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+}
+
+.inbox-controls select {
+  height: 36px;
+  padding: 0 30px 0 11px;
+  color: var(--arsenic);
+  background: var(--white);
+  border: 1px solid var(--steel);
+  border-radius: 2px;
+  cursor: pointer;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.inbox-controls select:focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: 2px;
+}
+
+.sort-control {
+  margin-left: auto;
+}
+
+.partial-load-warning {
+  padding: 9px 24px;
+  color: #69450e;
+  background: #fff4d8;
+  border-bottom: 1px solid #e6d29f;
+  font-size: 11px;
+  font-weight: 600;
+}
+
 .rules-status {
   color: var(--arsenic);
   background: transparent;
@@ -556,6 +625,7 @@ input:focus-visible,
 
 .feedback-row {
   position: relative;
+  width: 100%;
   min-height: 136px;
   display: flex;
   align-items: flex-start;
@@ -563,7 +633,15 @@ input:focus-visible,
   padding: 18px 20px;
   color: var(--black);
   background: var(--white);
+  border: 0;
+  border-top: 1px solid var(--line);
+  text-align: left;
+  cursor: pointer;
   transition: background-color 160ms ease-out;
+}
+
+.feedback-row:first-child {
+  border-top: 0;
 }
 
 .feedback-row:hover {
@@ -576,15 +654,28 @@ input:focus-visible,
   box-shadow: inset 3px 0 0 var(--blue);
 }
 
-.feedback-row > div:first-child {
-  border-radius: 2px !important;
-  background: var(--cloud-ui) !important;
-  color: var(--arsenic) !important;
+.feedback-avatar {
+  width: 38px;
+  height: 38px;
+  flex: 0 0 38px;
+  display: grid;
+  place-items: center;
+  color: var(--arsenic);
+  background: var(--cloud-ui);
+  border-radius: 2px;
+  font-size: 12px;
+  font-weight: 750;
+  letter-spacing: -0.02em;
 }
 
-.feedback-row-selected > div:first-child {
-  color: var(--cloud) !important;
-  background: var(--black) !important;
+.feedback-row-selected .feedback-avatar {
+  color: var(--cloud);
+  background: var(--black);
+}
+
+.feedback-row-content {
+  min-width: 0;
+  flex: 1;
 }
 
 .feedback-row-topline {
@@ -594,12 +685,19 @@ input:focus-visible,
   gap: 12px;
 }
 
+.feedback-row-topline > span:first-child {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 .feedback-row-topline strong {
   font-size: 13px;
   font-weight: 650;
 }
 
-.feedback-row-topline span {
+.company-name {
   color: var(--graphite);
   font-size: 11px;
 }
@@ -626,13 +724,13 @@ input:focus-visible,
 .feedback-row-meta {
   display: flex;
   align-items: center;
-  gap: 10px;
+  flex-wrap: wrap;
+  gap: 6px 8px;
 }
 
-.category-chip {
+.category-chip,
+.urgency-chip {
   padding: 3px 7px;
-  color: var(--arsenic);
-  background: var(--cloud-ui);
   border-radius: 2px;
   font-size: 9px;
   font-weight: 650;
@@ -640,15 +738,133 @@ input:focus-visible,
   text-transform: uppercase;
 }
 
+.category-chip {
+  color: #273b52;
+  background: #dce8f6;
+}
+
+.category-billing {
+  color: #69450e;
+  background: #f6e6bf;
+}
+
+.category-account {
+  color: #304a76;
+  background: #dfe8fa;
+}
+
+.category-security,
+.category-bug {
+  color: #783535;
+  background: #f4dddd;
+}
+
+.category-feature {
+  color: #4b3e79;
+  background: #e8e1f7;
+}
+
+.category-product {
+  color: #285743;
+  background: #dceee5;
+}
+
+.urgency-chip {
+  color: var(--graphite);
+  background: var(--cloud-ui);
+}
+
+.urgency-critical {
+  color: #fff;
+  background: #8c2929;
+}
+
+.urgency-high {
+  color: #743636;
+  background: #f3dcdc;
+}
+
+.urgency-medium {
+  color: #6a4b16;
+  background: #f5e7c8;
+}
+
+.urgency-low {
+  color: #37604c;
+  background: #dfece5;
+}
+
+.row-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--graphite);
+  font-size: 9px;
+  font-weight: 650;
+  text-transform: capitalize;
+}
+
+.row-status i {
+  width: 6px;
+  height: 6px;
+  background: currentColor;
+}
+
+.row-status-new {
+  color: var(--blue);
+}
+
+.row-status-reviewed {
+  color: var(--status-green);
+}
+
+.wait-label,
 .source-label {
   color: var(--space);
   font-size: 10px;
+}
+
+.wait-label::before {
+  content: "·";
+  margin-right: 7px;
 }
 
 .row-chevron {
   align-self: center;
   flex: 0 0 auto;
   color: var(--steel);
+}
+
+.feedback-loading {
+  overflow: hidden;
+}
+
+.feedback-skeleton {
+  height: 136px;
+  border-top: 1px solid var(--line);
+  background:
+    linear-gradient(
+      90deg,
+      transparent,
+      rgb(255 255 255 / 0.75),
+      transparent
+    ),
+    var(--cloud-ui);
+  background-size: 220% 100%;
+  animation: feedback-loading 1.4s ease-in-out infinite;
+}
+
+.feedback-skeleton:first-child {
+  border-top: 0;
+}
+
+@keyframes feedback-loading {
+  from {
+    background-position: 110% 0;
+  }
+  to {
+    background-position: -110% 0;
+  }
 }
 
 .empty-list {
@@ -664,6 +880,11 @@ input:focus-visible,
 .empty-list p {
   margin: 0;
   font-size: 13px;
+}
+
+.empty-list-error {
+  color: var(--status-red);
+  text-align: center;
 }
 
 .detail-panel {
@@ -1118,6 +1339,27 @@ input:focus-visible,
     text-align: right;
   }
 
+  .inbox-controls {
+    align-items: stretch;
+    flex-wrap: wrap;
+    padding: 12px 15px;
+  }
+
+  .filter-label {
+    width: 100%;
+  }
+
+  .inbox-controls label,
+  .inbox-controls select {
+    min-width: 0;
+    flex: 1;
+  }
+
+  .sort-control {
+    width: 100%;
+    margin-left: 0;
+  }
+
   .rules-status {
     justify-content: flex-end;
     margin-top: 7px;
@@ -1150,5 +1392,6 @@ input:focus-visible,
   *::before,
   *::after {
     transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
   }
 }
