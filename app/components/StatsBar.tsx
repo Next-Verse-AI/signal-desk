@@ -2,9 +2,7 @@ import { ArrowDownRight, ArrowUpRight, Clock3, Layers3 } from "lucide-react";
 
 import type { DashboardStats } from "@/app/lib/types";
 
-export function StatsBar({ stats }: { stats: DashboardStats | null }) {
-  if (!stats) return null;
-
+export function StatsBar({ stats }: { stats: DashboardStats }) {
   return (
     <section className="stats-grid" aria-label="Feedback summary">
       <article className="stat-card stat-card-ink">

@@ -3,7 +3,7 @@ import { ChevronRight, MessageCircle } from "lucide-react";
 import type { FeedbackItem } from "@/app/lib/types";
 
 interface FeedbackListProps {
-  items: FeedbackItem[] | null;
+  items: FeedbackItem[];
   selectedId: string | null;
   categoryForDisplay: (category: string) => string;
 }
@@ -13,8 +13,6 @@ export function FeedbackList({
   selectedId,
   categoryForDisplay,
 }: FeedbackListProps) {
-  if (!items) return null;
-
   if (items.length === 0) {
     return (
       <div className="empty-list">
