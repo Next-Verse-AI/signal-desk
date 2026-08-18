@@ -10,7 +10,7 @@ import {
   Search,
   Settings,
 } from "lucide-react";
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 
 import { FeedbackDetail } from "@/app/components/FeedbackDetail";
 import { FeedbackList } from "@/app/components/FeedbackList";
@@ -31,42 +31,18 @@ function categoryForDisplay(category: string) {
   return category.split(",")[0];
 }
 
-export function Dashboard() {
-  const [feedback, setFeedback] = useState<FeedbackItem[] | null>(null);
-  const [stats, setStats] = useState<DashboardStats | null>(null);
-  const [selectedId, setSelectedId] = useState<string | null>(null);
+interface DashboardProps {
+  feedback: FeedbackItem[];
+  stats: DashboardStats;
+}
+
+export function Dashboard({ feedback, stats }: DashboardProps) {
+  const [selectedId, setSelectedId] = useState<string | null>(
+    feedback[0]?.id ?? null,
+  );
   const [query, setQuery] = useState("");
 
-  useEffect(() => {
-    async function loadDashboard() {
-      const indexResponse = await fetch("/api/feedback");
-      const index = (await indexResponse.json()) as {
-        items: Array<{ id: string }>;
-      };
-      const loadedFeedback: FeedbackItem[] = [];
-
-      for (const reference of index.items) {
-        const itemResponse = await fetch(`/api/feedback/${reference.id}`);
-        const payload = (await itemResponse.json()) as { item: FeedbackItem };
-        loadedFeedback.push(payload.item);
-      }
-
-      setFeedback(loadedFeedback);
-      setSelectedId(loadedFeedback[0]?.id ?? null);
-    }
-
-    async function loadStats() {
-      const response = await fetch("/api/stats");
-      const payload = (await response.json()) as { stats: DashboardStats };
-      setStats(payload.stats);
-    }
-
-    void loadDashboard();
-    void loadStats();
-  }, []);
-
   const visibleFeedback = useMemo(() => {
-    if (!feedback) return null;
     const normalizedQuery = query.trim().toLowerCase();
     if (!normalizedQuery) return feedback;
 
@@ -79,7 +55,7 @@ export function Dashboard() {
   }, [feedback, query]);
 
   const selectedFeedback =
-    feedback?.find((item) => item.id === selectedId) ?? null;
+    feedback.find((item) => item.id === selectedId) ?? null;
 
   function handleListAction(event: React.MouseEvent<HTMLDivElement>) {
     const target = event.target as HTMLElement;
@@ -120,7 +96,7 @@ export function Dashboard() {
           </a>
           <a href="#inbox" className="nav-link nav-link-active">
             <Inbox size={17} /> Feedback
-            <span className="nav-count">{stats?.open ?? "—"}</span>
+            <span className="nav-count">{stats.open}</span>
           </a>
           <a href="#" className="nav-link">
             <MessageSquareText size={17} /> Saved views
@@ -197,7 +173,7 @@ export function Dashboard() {
               <h3>Feedback inbox</h3>
             </div>
             <div className="inbox-meta">
-              <span>{visibleFeedback?.length ?? "—"} messages</span>
+              <span>{visibleFeedback.length} messages</span>
               <span className="rules-status">
                 <i /> Rules active
               </span>
