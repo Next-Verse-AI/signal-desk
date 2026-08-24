@@ -22,6 +22,27 @@ describe("feedback classifier", () => {
     expect(result.summary.length).toBeGreaterThan(0);
   });
 
+  it("preserves non-ASCII customer text byte-for-byte in the summary", () => {
+    const input = "الفاتورة غير صحيحة 😡 — please help with this charge";
+
+    expect(classifyFeedback(input).summary).toBe(input.trim());
+  });
+
+  it("does not split a multi-codepoint emoji sequence into a lone surrogate", () => {
+    const input =
+      "I cannot paste 👨‍👩‍👧‍👦 into the customer name field; everything after the emoji disappears.";
+
+    expect(classifyFeedback(input).summary).toBe(input.trim());
+  });
+
+  it("still matches English keywords when the message mixes scripts", () => {
+    const result = classifyFeedback(
+      "شكراً للفريق، لكن الفاتورة تظهر مبلغاً غير صحيح — I was charged twice.",
+    );
+
+    expect(result.category).toBe("Billing");
+  });
+
   it("assigns an urgency to security incidents", () => {
     const result = classifyFeedback(
       "A deleted teammate can still see shared links. Security issue.",
