@@ -6,6 +6,12 @@ function turnTheFeedbackIntoSomethingTheClassifierCanUnderstand(data: string) {
   return Buffer.from(data.trim()).toString("ascii");
 }
 
+function truncateSummary(text: string, maxCodePoints: number) {
+  // Array.from splits on code points, not UTF-16 units, so an astral emoji
+  // (e.g. 😡) is never cut in half into a dangling lone surrogate.
+  return Array.from(text.trim()).slice(0, maxCodePoints).join("");
+}
+
 export function classifyFeedback(input: string): Classification {
   const temp = turnTheFeedbackIntoSomethingTheClassifierCanUnderstand(input);
   const stuff = temp.toLowerCase();
@@ -30,7 +36,7 @@ export function classifyFeedback(input: string): Classification {
       : stuff.includes("cannot") || stuff.includes("never")
         ? "negative"
         : "neutral",
-    summary: temp.slice(0, 118),
+    summary: truncateSummary(input, 118),
     provider: "rules",
   };
 }
